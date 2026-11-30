@@ -23,6 +23,9 @@ async function rpc(name,args) {
  return data;
 }
 function showAuth(html) {
+ if ($('person-dialog').open) $('person-dialog').close();
+ $('people-list').replaceChildren();
+ $('people-search').value='';
  $('workspace').hidden = true;
  $('auth').innerHTML = html;
  $('auth').hidden = false;
@@ -136,7 +139,7 @@ function changeTab(tab) {
   if (button.dataset.tab === tab) button.setAttribute('aria-current','page');
   else button.removeAttribute('aria-current');
  }
- for (const id of ['report','detail','access']) $(id).hidden=id!==tab;
+ for (const id of ['report','people','detail','access']) $(id).hidden=id!==tab;
  $('filters').hidden=tab==='access';
  refresh();
 }
@@ -187,13 +190,16 @@ async function refresh(success='') {
  const tab=state.tab;
  const clinic=state.profile.admin?$('clinic').value:state.profile.clinic_id;
  const category=state.profile.admin?$('category').value:'';
- if (!validMonth(period)) {$(tab).replaceChildren();notice('report-notice','Selecciona un mes válido.');return;}
- $(tab).replaceChildren();
+ const content=tab==='people'?$('people-list'):$(tab);
+ if (!validMonth(period)) {content.replaceChildren();notice('report-notice','Selecciona un mes válido.');return;}
+ content.replaceChildren();
  notice('report-notice',state.mode==='remote'?'Cargando…':'');
  const args={period,clinic:clinic||null,category:category||null};
  try {
   let response;
-  if (state.mode==='demo') {
+  if (tab==='people') {
+   response=await fetchPeople(args);
+  } else if (state.mode==='demo') {
    const rows=[...state.demoRows.values()].filter(r=>(!clinic||r.clinic_id===clinic)&&(!category||r.service===category));
    response=tab==='report'?summarize(rows,period):rows.filter(r=>r.contact_month===period||r.appointment_date?.slice(0,7)===period).sort((a,b)=>a.full_name.localeCompare(b.full_name,'es-PR')).slice(state.offset,state.offset+51);
   } else {
@@ -201,6 +207,7 @@ async function refresh(success='') {
   }
   if (token!==state.loadId || $('workspace').hidden) return;
   if (tab==='report') drawReport(response);
+  if (tab==='people') drawPeople(response);
   if (tab==='detail') drawDetails(response);
   if (tab==='access') drawAccess(response);
   notice('report-notice',success,true);
@@ -365,7 +372,7 @@ $('download-example').onclick=()=>{
 };
 for(const id of ['period','clinic','category']) $(id).onchange=()=>{state.offset=0;refresh();};
 for(const button of $('nav').querySelectorAll('[data-tab]')) button.onclick=()=>changeTab(button.dataset.tab);
-if (!sb) startDemo(true);
+if (!sb) window.addEventListener('DOMContentLoaded',()=>startDemo(true));
 else {
  loginScreen();
  sb.auth.onAuthStateChange((event,session)=>{

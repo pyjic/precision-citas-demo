@@ -1,3 +1,3 @@
 # Precision Health Centers · Demo
 
-Piloto con datos ficticios. El demo usa una base piloto y acceso por correo verificado.
+Portal de citas y seguimiento de personas. Usa exclusivamente datos ficticios con la base piloto de Supabase.

@@ -4,7 +4,7 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Panel de citas | Precision Health Centers</title>
- <link rel="stylesheet" href="style.css?v=beta-brand">
+ <link rel="stylesheet" href="style.css?v=personas">
 </head>
 <body>
 <header class="top"><div class="shell top-content">
@@ -20,7 +20,7 @@
   </section>
   <div class="notice" id="demo-banner" hidden>Piloto · Usa archivos con datos ficticios.</div>
   <nav id="nav" aria-label="Secciones">
-   <button data-tab="report" class="active">Resumen</button><button data-tab="detail">Detalle de leads</button><button data-tab="access">Accesos <span id="pending-count"></span></button>
+   <button data-tab="report" class="active">Resumen</button><button data-tab="people">Personas</button><button data-tab="detail">Detalle de leads</button><button data-tab="access">Accesos <span id="pending-count"></span></button>
   </nav>
   <section id="filters" class="filters" aria-label="Filtros del reporte">
    <label>Mes <input type="month" id="period" required></label>
@@ -29,6 +29,10 @@
   </section>
   <p id="report-notice" class="feedback" role="status" hidden></p>
   <section id="report"></section>
+  <section id="people" class="card detail-card" hidden>
+   <div class="people-heading"><h2>Personas</h2><label>Buscar por nombre <input type="search" id="people-search" maxlength="200" autocomplete="off"></label></div>
+   <div id="people-list"></div>
+  </section>
   <section id="detail" hidden></section>
   <section id="access" hidden></section>
  </div>
@@ -45,10 +49,32 @@
  </div>
  <div class="dialog-foot"><button id="cancel-upload" class="secondary">Cancelar</button><button id="save-upload" class="primary" disabled>Confirmar importación</button></div>
 </dialog>
+<dialog id="person-dialog" aria-labelledby="person-title">
+ <div class="dialog-head"><div><p class="eyebrow" id="person-clinic"></p><h2 id="person-title">Ficha de persona</h2></div><button id="close-person" class="icon" aria-label="Cerrar ficha">×</button></div>
+ <div class="dialog-body">
+  <form id="person-form" hidden>
+   <div class="person-fields">
+    <label>Nombre completo <input name="display_name" required maxlength="200"></label>
+    <label>Correo electrónico <input type="email" name="email" maxlength="254"></label>
+    <label>Teléfono <input type="tel" name="phone" maxlength="40"></label>
+    <label>Estatus <select name="status" required></select></label>
+    <label>Próximo seguimiento <input type="date" name="follow_up_on"></label>
+   </div>
+   <label class="person-note">Añadir nota <textarea name="note" rows="3" maxlength="4000"></textarea></label>
+  </form>
+  <p id="person-notice" class="feedback" role="status" hidden></p>
+  <div id="person-history" hidden>
+   <h3>Notas de seguimiento</h3><div id="person-notes"></div>
+   <h3>Contactos recientes</h3><div id="person-contacts"></div>
+  </div>
+ </div>
+ <div class="dialog-foot"><button id="cancel-person" class="secondary">Cerrar</button><button id="save-person" class="primary" form="person-form" disabled>Guardar cambios</button></div>
+</dialog>
 <script src="assets/xlsx.full.min.js"></script>
 <script src="assets/supabase.js"></script>
 <script src="config.js"></script>
 <script src="model.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=personas"></script>
+<script src="people.js?v=personas"></script>
 </body>
 </html>
