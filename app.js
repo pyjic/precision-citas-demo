@@ -26,6 +26,7 @@ function showAuth(html) {
  if ($('person-dialog').open) $('person-dialog').close();
  $('people-list').replaceChildren();
  $('people-search').value='';
+ $('people-booking').value='';
  $('workspace').hidden = true;
  $('auth').innerHTML = html;
  $('auth').hidden = false;
@@ -140,7 +141,8 @@ function changeTab(tab) {
   else button.removeAttribute('aria-current');
  }
  for (const id of ['report','people','detail','access']) $(id).hidden=id!==tab;
- $('filters').hidden=tab==='access';
+ $('period-filter').hidden=tab==='people';
+ $('filters').hidden=tab==='access'||(tab==='people'&&!state.profile.admin);
  refresh();
 }
 function rowsTable(rows,detail=false) {
@@ -191,14 +193,14 @@ async function refresh(success='') {
  const clinic=state.profile.admin?$('clinic').value:state.profile.clinic_id;
  const category=state.profile.admin?$('category').value:'';
  const content=tab==='people'?$('people-list'):$(tab);
- if (!validMonth(period)) {content.replaceChildren();notice('report-notice','Selecciona un mes válido.');return;}
+ if (tab!=='people'&&tab!=='access'&&!validMonth(period)) {content.replaceChildren();notice('report-notice','Selecciona un mes válido.');return;}
  content.replaceChildren();
  notice('report-notice',state.mode==='remote'?'Cargando…':'');
  const args={period,clinic:clinic||null,category:category||null};
  try {
   let response;
   if (tab==='people') {
-   response=await fetchPeople(args);
+   response=await fetchPeople(args.clinic,args.category);
   } else if (state.mode==='demo') {
    const rows=[...state.demoRows.values()].filter(r=>(!clinic||r.clinic_id===clinic)&&(!category||r.service===category));
    response=tab==='report'?summarize(rows,period):rows.filter(r=>r.contact_month===period||r.appointment_date?.slice(0,7)===period).sort((a,b)=>a.full_name.localeCompare(b.full_name,'es-PR')).slice(state.offset,state.offset+51);

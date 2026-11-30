@@ -4,7 +4,7 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Panel de citas | Precision Health Centers</title>
- <link rel="stylesheet" href="style.css?v=personas">
+ <link rel="stylesheet" href="style.css?v=contactos">
 </head>
 <body>
 <header class="top"><div class="shell top-content">
@@ -20,17 +20,23 @@
   </section>
   <div class="notice" id="demo-banner" hidden>Piloto · Usa archivos con datos ficticios.</div>
   <nav id="nav" aria-label="Secciones">
-   <button data-tab="report" class="active">Resumen</button><button data-tab="people">Personas</button><button data-tab="detail">Detalle de leads</button><button data-tab="access">Accesos <span id="pending-count"></span></button>
+   <button data-tab="report" class="active">Resumen</button><button data-tab="people">Contactos</button><button data-tab="detail">Detalle de leads</button><button data-tab="access">Accesos <span id="pending-count"></span></button>
   </nav>
   <section id="filters" class="filters" aria-label="Filtros del reporte">
-   <label>Mes <input type="month" id="period" required></label>
+   <label id="period-filter">Mes <input type="month" id="period" required></label>
    <label id="clinic-filter">Clínica <select id="clinic"></select></label>
    <label id="service-filter">Servicio <select id="category"></select></label>
   </section>
   <p id="report-notice" class="feedback" role="status" hidden></p>
   <section id="report"></section>
   <section id="people" class="card detail-card" hidden>
-   <div class="people-heading"><h2>Personas</h2><label>Buscar por nombre <input type="search" id="people-search" maxlength="200" autocomplete="off"></label></div>
+   <div class="people-heading">
+    <h2>Contactos</h2>
+    <div class="contact-filters">
+     <label>Buscar por nombre <input type="search" id="people-search" maxlength="200" autocomplete="off"></label>
+     <label>Cita lograda <select id="people-booking"><option value="">Todos</option><option value="yes">Con cita</option><option value="no">Sin cita</option></select></label>
+    </div>
+   </div>
    <div id="people-list"></div>
   </section>
   <section id="detail" hidden></section>
@@ -50,7 +56,7 @@
  <div class="dialog-foot"><button id="cancel-upload" class="secondary">Cancelar</button><button id="save-upload" class="primary" disabled>Confirmar importación</button></div>
 </dialog>
 <dialog id="person-dialog" aria-labelledby="person-title">
- <div class="dialog-head"><div><p class="eyebrow" id="person-clinic"></p><h2 id="person-title">Ficha de persona</h2></div><button id="close-person" class="icon" aria-label="Cerrar ficha">×</button></div>
+ <div class="dialog-head"><div><p class="eyebrow" id="person-clinic"></p><h2 id="person-title">Ficha de contacto</h2></div><button id="close-person" class="icon" aria-label="Cerrar ficha">×</button></div>
  <div class="dialog-body">
   <form id="person-form" hidden>
    <div class="person-fields">
@@ -58,6 +64,10 @@
     <label>Correo electrónico <input type="email" name="email" maxlength="254"></label>
     <label>Teléfono <input type="tel" name="phone" maxlength="40"></label>
     <label>Estatus <select name="status" required></select></label>
+    <label>Seguimiento realizado <select name="follow_up_method">
+     <option value="">Sin registrar</option><option value="no">No se dio seguimiento</option>
+     <option value="llamada">Sí, por llamada</option><option value="correo">Sí, por correo electrónico</option><option value="mensaje">Sí, por mensaje</option>
+    </select></label>
     <label>Próximo seguimiento <input type="date" name="follow_up_on"></label>
    </div>
    <label class="person-note">Añadir nota <textarea name="note" rows="3" maxlength="4000"></textarea></label>
@@ -74,7 +84,7 @@
 <script src="assets/supabase.js"></script>
 <script src="config.js"></script>
 <script src="model.js"></script>
-<script src="app.js?v=personas"></script>
-<script src="people.js?v=personas"></script>
+<script src="app.js?v=contactos"></script>
+<script src="people.js?v=contactos"></script>
 </body>
 </html>
