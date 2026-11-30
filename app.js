@@ -223,6 +223,18 @@ function drawSheets() {
    '<label>Celdas vacías de estado<select data-setting="emptyBooking">'+option('review','Revisar',s.emptyBooking)+option('no','Sin cita',s.emptyBooking)+'</select></label></div></details>';
  }).join('');
 }
+function readWorkbook(bytes,name) {
+ if (!/\.csv$/i.test(name)) return XLSX.read(bytes,{type:'array',raw:true});
+ const raw=new Uint8Array(bytes);
+ let csv;
+ if (raw[0]===0xff && raw[1]===0xfe) csv=new TextDecoder('utf-16le').decode(raw);
+ else if (raw[0]===0xfe && raw[1]===0xff) csv=new TextDecoder('utf-16be').decode(raw);
+ else {
+  try {csv=new TextDecoder('utf-8',{fatal:true}).decode(raw);}
+  catch {csv=new TextDecoder('windows-1252').decode(raw);}
+ }
+ return XLSX.read(csv,{type:'string',raw:true});
+}
 async function readFiles(files) {
  const token=++state.filesId;
  state.sheets=[]; state.fileErrors=[];state.reading=true;drawSheets();drawPreview();
@@ -230,7 +242,7 @@ async function readFiles(files) {
  for (const file of files) {
   if (!/\.(xlsx|xls|csv)$/i.test(file.name) || file.size>10*1024*1024) { errors.push(file.name+' · archivo no válido o mayor de 10 MB.'); continue; }
   try {
-   const book=XLSX.read(await file.arrayBuffer(),{type:'array',raw:true});
+   const book=readWorkbook(await file.arrayBuffer(),file.name);
    for (const name of book.SheetNames) {
     const ws=book.Sheets[name];
     if (!ws['!ref']) continue;
@@ -270,7 +282,7 @@ function drawPreview() {
  if (problems.length) issues.push(number(problems.length)+(problems.length===1?' fila requiere revisión.':' filas requieren revisión.')+' Ajusta las columnas o corrige el Excel.');
  if (!entries.length && state.sheets.length && ready) issues.push('No hay filas en las hojas incluidas.');
  if (issues.length) notice('upload-notice',issues.join(' '));
- else if (entries.length) notice('upload-notice',number(unique.size)+' registros listos'+(duplicates?' · '+number(duplicates)+' duplicados idénticos omitidos':'')+'.',true);
+ else if (entries.length) notice('upload-notice',number(unique.size)+(unique.size===1?' registro listo':' registros listos')+(duplicates?' · '+number(duplicates)+' duplicados idénticos omitidos':'')+'.',true);
  else notice('upload-notice','');
  state.rows=[...unique.values()];
  $('save-upload').disabled=state.saving||!entries.length||!!issues.length;
@@ -332,7 +344,7 @@ $('save-upload').onclick=async ()=>{
   $('period').value=period;
   if (state.profile.admin) {$('clinic').value=clinic;$('category').value='';}
   state.offset=0;
-  await refresh(number(payload.length)+' registros procesados.');
+  await refresh(number(payload.length)+(payload.length===1?' registro procesado.':' registros procesados.'));
  } catch(error) {notice('upload-notice',error.message);}
  finally {
   state.saving=false;
