@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es-PR">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Panel de citas | Precision Health Centers</title>
+ <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="shell top-content">
+ <div class="brand"><img src="assets/precision.png" alt="Precision Health Centers"><span>Panel de citas</span></div>
+ <div id="session" class="session"></div>
+</div></header>
+<main class="shell">
+ <div id="auth" class="auth card" hidden></div>
+ <div id="workspace" hidden>
+  <section class="intro">
+   <div><p class="eyebrow" id="scope"></p><h1>Reporte de citas</h1></div>
+   <button class="primary" id="open-upload"><span aria-hidden="true">＋</span> Subir Excel</button>
+  </section>
+  <div class="notice" id="demo-banner" hidden>Piloto · Usa archivos con datos ficticios.</div>
+  <nav id="nav" aria-label="Secciones">
+   <button data-tab="report" class="active">Resumen</button><button data-tab="detail">Detalle de leads</button><button data-tab="access">Accesos <span id="pending-count"></span></button>
+  </nav>
+  <section id="filters" class="filters" aria-label="Filtros del reporte">
+   <label>Mes <input type="month" id="period" required></label>
+   <label id="clinic-filter">Clínica <select id="clinic"></select></label>
+   <label id="service-filter">Servicio <select id="category"></select></label>
+  </section>
+  <p id="report-notice" class="feedback" role="status" hidden></p>
+  <section id="report"></section>
+  <section id="detail" hidden></section>
+  <section id="access" hidden></section>
+ </div>
+</main>
+<dialog id="upload-dialog" aria-labelledby="upload-title">
+ <div class="dialog-head"><div><p class="eyebrow">IMPORTACIÓN</p><h2 id="upload-title">Subir Excel</h2></div><button id="close-upload" class="icon" aria-label="Cerrar">×</button></div>
+ <div class="dialog-body">
+  <div class="filters"><label>Mes de contacto <input type="month" id="upload-period" required></label><label>Clínica <select id="upload-clinic"></select></label></div>
+  <label class="drop" id="drop"><strong>Selecciona o arrastra tus archivos</strong><span>.xlsx, .xls o .csv · hasta 10 MB por archivo</span><input id="files" type="file" multiple accept=".xlsx,.xls,.csv"></label>
+  <button class="text" id="download-example">Descargar Excel de ejemplo</button>
+  <div id="sheets"></div>
+  <p id="upload-notice" class="feedback" role="status" hidden></p>
+  <div id="preview"></div>
+ </div>
+ <div class="dialog-foot"><button id="cancel-upload" class="secondary">Cancelar</button><button id="save-upload" class="primary" disabled>Confirmar importación</button></div>
+</dialog>
+<script src="assets/xlsx.full.min.js"></script>
+<script src="assets/supabase.js"></script>
+<script src="config.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
