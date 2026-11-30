@@ -47,3 +47,10 @@ dialog{width:min(820px,calc(100vw - 24px));max-height:91vh;padding:0;border:1px 
 #person-notes li{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--wash)}
 #person-notes li p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.85rem;margin-top:5px}
 #person-notes small{color:var(--muted);overflow-wrap:anywhere}
+
+.contact-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}
+.contact-trash-toggle{margin-left:auto}
+#contact-trash-info{margin-top:8px}
+.contact-delete{color:#972e13}
+.contact-reason{min-width:160px;max-width:310px;white-space:pre-wrap;overflow-wrap:anywhere}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}

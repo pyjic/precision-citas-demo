@@ -24,6 +24,8 @@ async function rpc(name,args) {
 }
 function showAuth(html) {
  if ($('person-dialog').open) $('person-dialog').close();
+ if ($('move-dialog').open) $('move-dialog').close();
+ resetContactSelection(true);
  $('people-list').replaceChildren();
  $('people-search').value='';
  $('people-booking').value='';
@@ -134,6 +136,7 @@ function showWorkspace() {
  changeTab('report');
 }
 function changeTab(tab) {
+ resetContactSelection(true);
  state.tab=tab; state.offset=0;
  for (const button of $('nav').querySelectorAll('[data-tab]')) {
   button.classList.toggle('active',button.dataset.tab===tab);
@@ -202,7 +205,7 @@ async function refresh(success='') {
   if (tab==='people') {
    response=await fetchPeople(args.clinic,args.category);
   } else if (state.mode==='demo') {
-   const rows=[...state.demoRows.values()].filter(r=>(!clinic||r.clinic_id===clinic)&&(!category||r.service===category));
+   const rows=[...state.demoRows.values()].filter(r=>!peopleState.trash.has(personKey(r.clinic_id,r.person_key))&&(!clinic||r.clinic_id===clinic)&&(!category||r.service===category));
    response=tab==='report'?summarize(rows,period):rows.filter(r=>r.contact_month===period||r.appointment_date?.slice(0,7)===period).sort((a,b)=>a.full_name.localeCompare(b.full_name,'es-PR')).slice(state.offset,state.offset+51);
   } else {
    response=await (tab==='report'?rpc('summary',args):tab==='detail'?rpc('details',{...args,start_at:state.offset}):rpc('pending'));
@@ -372,12 +375,12 @@ $('download-example').onclick=()=>{
  XLSX.utils.book_append_sheet(book,XLSX.utils.aoa_to_sheet(rows),'Citas');
  XLSX.writeFile(book,'Ejemplo_Precision.xlsx');
 };
-for(const id of ['period','clinic','category']) $(id).onchange=()=>{state.offset=0;refresh();};
+for(const id of ['period','clinic','category']) $(id).onchange=()=>{resetContactSelection();state.offset=0;refresh();};
 for(const button of $('nav').querySelectorAll('[data-tab]')) button.onclick=()=>changeTab(button.dataset.tab);
-if (!sb) window.addEventListener('DOMContentLoaded',()=>startDemo(true));
-else {
+window.addEventListener('DOMContentLoaded',()=>{
+ if (!sb) {startDemo(true);return;}
  loginScreen();
  sb.auth.onAuthStateChange((event,session)=>{
   if (event==='INITIAL_SESSION'||event==='SIGNED_OUT'||(event==='SIGNED_IN'&&state.user?.id!==session?.user.id)) setTimeout(()=>applySession(session),0);
  });
-}
+});

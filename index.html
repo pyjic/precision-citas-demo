@@ -4,7 +4,7 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <title>Panel de citas | Precision Health Centers</title>
- <link rel="stylesheet" href="style.css?v=contactos">
+ <link rel="stylesheet" href="style.css?v=papelera">
 </head>
 <body>
 <header class="top"><div class="shell top-content">
@@ -37,6 +37,14 @@
      <label>Cita lograda <select id="people-booking"><option value="">Todos</option><option value="yes">Con cita</option><option value="no">Sin cita</option></select></label>
     </div>
    </div>
+   <div class="contact-actions">
+    <button type="button" class="secondary" id="select-contacts">Seleccionar todos</button>
+    <button type="button" class="secondary" id="clear-contacts" hidden>Quitar selección</button>
+    <button type="button" class="secondary contact-delete" id="move-contacts" disabled>Eliminar</button>
+    <span id="contact-selection" class="subtle" role="status"></span>
+    <button type="button" class="text contact-trash-toggle" id="contact-trash-toggle" hidden>Papelera</button>
+   </div>
+   <p class="subtle" id="contact-trash-info" hidden>Contactos eliminados en los últimos 30 días.</p>
    <div id="people-list"></div>
   </section>
   <section id="detail" hidden></section>
@@ -80,11 +88,27 @@
  </div>
  <div class="dialog-foot"><button id="cancel-person" class="secondary">Cerrar</button><button id="save-person" class="primary" form="person-form" disabled>Guardar cambios</button></div>
 </dialog>
+<dialog id="move-dialog" aria-labelledby="move-title">
+ <div class="dialog-head"><h2 id="move-title">Eliminar contactos</h2></div>
+ <form id="move-form">
+  <div class="dialog-body">
+   <p id="move-message"></p>
+   <label id="move-reason-label" class="person-note">Motivo de eliminación
+    <textarea name="reason" rows="3" maxlength="500" required></textarea>
+   </label>
+   <p id="move-notice" class="feedback" role="status" hidden></p>
+  </div>
+  <div class="dialog-foot">
+   <button type="button" id="cancel-move" class="secondary">Cancelar</button>
+   <button type="submit" id="confirm-move" class="primary">Eliminar</button>
+  </div>
+ </form>
+</dialog>
 <script src="assets/xlsx.full.min.js"></script>
 <script src="assets/supabase.js"></script>
 <script src="config.js"></script>
 <script src="model.js"></script>
-<script src="app.js?v=contactos"></script>
-<script src="people.js?v=contactos"></script>
+<script src="app.js?v=papelera"></script>
+<script src="people.js?v=papelera"></script>
 </body>
 </html>
